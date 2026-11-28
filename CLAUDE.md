@@ -117,12 +117,17 @@ Ayrıntı: `reports/hafta11/botnet_secim_olcutu.md` (deney: `experiments/botnet_
   (saat dilimi doğrulandı, DB değişmedi), satıra normalize ısı haritası, N_min Gelişmiş ayarlar'da.
 - README yeniden yazıldı; 10 ekran görüntüsü `docs/img/`. Görüntü analizleri (#18–#22) yedekten
   geri dönülerek silindi (`data/yedek_hafta11/`, gitignore'da).
-- Testler: 80 → 97 (33,48–33,74 sn).
+- Öznitelik önem raporu (Macro F1 sıralaması, üç grup TP/FP/TN medyanları, sade anlatım):
+  `reports/hafta11_oznitelik_analizi.md` (`experiments/feature_report.py`). Macro F1 permutation'da
+  Fwd IAT Min açık ara 1. (düşüş 0,110); impurity'de Bwd Packet Length Max 1. Yanlış alarmlar
+  Init_Win_bytes_forward (8.192) ve PSH'de Botnet ile aynı, boyut/hızda iki gruptan da farklı.
+- Testler: 80 → 98.
 - Kalan: Botnet test F1 %74,22 (N1 kritik F1 ≥ %90 karşılanmıyor); PortScan 100.000 satırda
   yanlış UYARI %13,6; büyük dosyada eşik biçimi (Poisson adayı); canlı demo denenmedi.
 
 ## Güncel durum (28.11.2026)
-- 11. hafta tamamlandı ve GitHub'a push edildi. Sıradaki iş: 12. hafta (dönem sonu teknik raporu).
+- 11. hafta (öznitelik önem raporu dahil) tamamlandı ve GitHub'a push edildi. Sıradaki iş: 12. hafta
+  (dönem sonu teknik raporu).
 - Arayüz ölçüm analizleri (#14–#17, perf_*.csv) veritabanından ve `logs/security.log`'dan silindi;
   silmeden önceki yedek `data/yedek_hafta10/` (gitignore'da). Geçmişte yalnızca demo analizleri var.
 - Geliştirme araçları kuruldu: superpowers, ponytail (bu projede kapalı; 10. hafta oturumunda kullanıcı komutuyla geçici olarak lite modda açıktı), andrej-karpathy-skills, find-skills, graphify, caveman, claude-mem.
