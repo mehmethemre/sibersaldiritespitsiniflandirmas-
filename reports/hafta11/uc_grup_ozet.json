@@ -1,0 +1,28 @@
+{
+  "ornekleme_orani": null,
+  "gruplar": {
+    "TP": 218,
+    "FP": 128,
+    "FN": 12,
+    "TN": 297790
+  },
+  "ilk10_macro_f1": [
+    "Fwd IAT Min",
+    "Init_Win_bytes_backward",
+    "PSH Flag Count",
+    "Init_Win_bytes_forward",
+    "URG Flag Count",
+    "Total Length of Bwd Packets",
+    "Flow Packets/s",
+    "Average Packet Size",
+    "Packet Length Variance",
+    "Total Length of Fwd Packets"
+  ],
+  "fp_yakin_sayilari": {
+    "TP": 5,
+    "TN": 4,
+    "eşit": 1
+  },
+  "konum_medyani": 1.0,
+  "sure_dk": 2.257048838333321
+}

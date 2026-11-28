@@ -1,0 +1,32 @@
+18:14:01 |   Friday-WorkingHours-Afternoon-DDos.pcap_ISCX.csv: 225,745 satır
+18:14:01 |   Friday-WorkingHours-Afternoon-PortScan.pcap_ISCX.csv: 286,467 satır
+18:14:02 |   Friday-WorkingHours-Morning.pcap_ISCX.csv: 191,033 satır
+18:14:04 |   Monday-WorkingHours.pcap_ISCX.csv: 529,918 satır
+18:14:06 |   Thursday-WorkingHours-Afternoon-Infilteration.pcap_ISCX.csv: 288,602 satır
+18:14:06 |   Thursday-WorkingHours-Morning-WebAttacks.pcap_ISCX.csv: 170,366 satır
+18:14:08 |   Tuesday-WorkingHours.pcap_ISCX.csv: 445,909 satır
+18:14:11 |   Wednesday-workingHours.pcap_ISCX.csv: 692,703 satır
+18:14:11 | Birleşik ham veri: 2,830,743 satır, 77 öznitelik
+18:14:39 | Kapsam dışı silinen: 47
+18:14:39 | Inf/NaN silinen: 2,867
+18:14:39 | Tekrarlayan silinen: 628,872
+18:14:39 | Sabit sütunlar (8): ['Bwd PSH Flags', 'Bwd URG Flags', 'Fwd Avg Bytes/Bulk', 'Fwd Avg Packets/Bulk', 'Fwd Avg Bulk Rate', 'Bwd Avg Bytes/Bulk', 'Bwd Avg Packets/Bulk', 'Bwd Avg Bulk Rate']
+18:14:39 | Temiz veri: 2,198,957 satır
+18:14:46 | [A) Port yok (mevcut)] eğitim 1,759,165 -> alt-eğitim 1,407,332 / doğrulama 351,833 · test 439,792
+18:14:51 | Korelasyon elemesi: 23 öznitelik elendi, 45 kaldı
+18:14:51 | ExtraTrees seçimi kapalı: korelasyon sonrası tüm öznitelikler kullanılıyor
+18:14:53 | Çakışma modu 'sil': 127 grup, 254 satır çakışıyor, 254 satır silindi
+18:14:54 | SMOTE (imblearn.SMOTE, k=5): 1,407,078 -> 1,437,741 satır
+18:16:15 | Gruplar: {'TP': 218, 'FP': 128, 'FN': 12, 'TN': 297790}
+18:16:15 |                      oznitelik    medyan_TP      medyan_FP    medyan_TN  fark_FP_TP_log  fark_FP_TN_log      konum yakin
+0                  Fwd IAT Min    53.000000  499984.000000     3.000000        3.966563        5.096897   4.509196    TP
+1      Init_Win_bytes_backward   237.000000       0.000000    -1.000000        2.376577        0.301030   0.112425    TN
+2               PSH Flag Count     1.000000       1.000000     0.000000        0.000000        0.301030   1.000000    TP
+3       Init_Win_bytes_forward  8192.000000    8192.000000    60.000000        0.000000        2.128113   1.000000    TP
+4               URG Flag Count     0.000000       0.000000     0.000000        0.000000        0.000000        NaN  eşit
+5  Total Length of Bwd Packets   134.000000      18.000000   172.000000        0.851580        0.959293   8.906060    TP
+6               Flow Packets/s    78.980316       5.986017    65.578072        1.058754        0.979102 -12.292256    TN
+7          Average Packet Size    39.666668       3.000000    85.000000        1.007179        1.332438   4.096535    TP
+8       Packet Length Variance  4698.694336      10.285714  1240.333374        2.619541        2.041359  -3.530657    TN
+9  Total Length of Fwd Packets   206.000000       0.000000    74.000000        2.315970        1.875061  -4.252716    TN
+18:16:15 | {"ornekleme_orani": null, "gruplar": {"TP": 218, "FP": 128, "FN": 12, "TN": 297790}, "ilk10_macro_f1": ["Fwd IAT Min", "Init_Win_bytes_backward", "PSH Flag Count", "Init_Win_bytes_forward", "URG Flag Count", "Total Length of Bwd Packets", "Flow Packets/s", "Average Packet Size", "Packet Length Variance", "Total Length of Fwd Packets"], "fp_yakin_sayilari": {"TP": 5, "TN": 4, "eşit": 1}, "konum_medyani": 1.0, "sure_dk": 2.257048838333321}

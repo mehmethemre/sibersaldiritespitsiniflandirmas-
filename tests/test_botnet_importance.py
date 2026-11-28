@@ -1,6 +1,7 @@
 """11. hafta Botnet öznitelik önem analizinin yardımcı fonksiyonları."""
 import numpy as np
 import pandas as pd
+import pytest
 
 from experiments.botnet_importance import exact_match_rate, group_quartiles, groups
 
@@ -45,3 +46,17 @@ def test_template_compare_counts_shared_vectors():
     assert r["iki_etikette_ortak_vektor"] == 1
     assert r["botnet_satiri_ortak_vektorde"] == 1 and r["benign_satiri_ortak_vektorde"] == 1
     assert [d["oznitelik"] for d in r["degisen_oznitelikler"]] == ["Flow Duration"]
+
+
+def test_three_group_medians_closer_group():
+    from experiments.feature_report import three_group_medians
+    X = pd.DataFrame({"a": [1000.0, 1000, 999, 1, 1, 2],     # FP medyanı TP'ye yakın
+                      "b": [5.0, 5, 0, 0, 0, 0],             # FP medyanı TN'ye yakın
+                      "c": [3.0, 3, 3, 3, 3, 3]})            # üçü aynı
+    m = {"TP": np.array([1, 1, 0, 0, 0, 0], bool), "FP": np.array([0, 0, 1, 0, 0, 0], bool),
+         "TN": np.array([0, 0, 0, 1, 1, 1], bool)}
+    r = three_group_medians(X, m, ["a", "b", "c"]).set_index("oznitelik")
+    assert r.loc["a", "medyan_FP"] == 999 and r.loc["a", "yakin"] == "TP"
+    assert r.loc["b", "yakin"] == "TN" and r.loc["b", "konum"] == 0
+    assert r.loc["c", "yakin"] == "eşit" and np.isnan(r.loc["c", "konum"])
+    assert r.loc["a", "fark_FP_TN_log"] == pytest.approx(np.log10(1000) - np.log10(2))   # TN medyanı 1
