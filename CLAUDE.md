@@ -53,7 +53,7 @@ Sayı uydurma, tahmini değeri ölçülmüş gibi sunma. Sonuç yoksa "[doldurul
 | 9 | `src/inference.py` + Streamlit `app.py` (CSV yükle, tahmin + güven skoru, dağılım grafiği, kritik saldırıda st.error) + `logging` ile `security.log` (RotatingFileHandler, CRITICAL; alarmları dosya bazında özetle) + SQLite geçmiş + demo dosyaları — **tamamlandı** |
 | 10 | Test: N2 (<50 ms tek kayıt, 10.000 satır <5 sn), N3 (RAM <1,5 GB), N4 (bozuk/eksik sütunlu CSV'de çökmeme), oran tabanlı alarm eşiği, uçtan uca testler — **tamamlandı** (`reports/hafta10_sonuclar.md`) |
 | 11 | Öznitelik önem analizi, arayüz iyileştirme, README; canlı demo yalnızca plan (`docs/canli_demo_plani.md`) — **tamamlandı** (`reports/hafta11_sonuclar.md`) |
-| 12 | Dönem sonu teknik raporu |
+| 12 | Canlı gösterime hazırlık (`baslat.bat`, Sunum modu, CICFlowMeter dönüştürücü, kurulum belgesi) — **kod tamamlandı**; dönem sonu teknik raporu |
 | 13 | Final sunumu ve canlı demo |
 
 ## Gereksinimler (2. hafta raporundan)
@@ -126,8 +126,22 @@ Ayrıntı: `reports/hafta11/botnet_secim_olcutu.md` (deney: `experiments/botnet_
   yanlış UYARI %13,6; büyük dosyada eşik biçimi (Poisson adayı); canlı demo denenmedi.
 
 ## Güncel durum (28.11.2026)
-- 11. hafta (öznitelik önem raporu dahil) tamamlandı ve GitHub'a push edildi. Sıradaki iş: 12. hafta
-  (dönem sonu teknik raporu).
+- 11. hafta tamamlandı. 12. hafta canlı gösterim hazırlığı (28.11.2026) kod tarafında bitti ve push edildi:
+  - `baslat.bat` (çift tık: .venv, artifacts kontrolü, streamlit). Kenar çubuğunda **Sunum modu**: 4 demo
+    düğmesi (`app.py::PRESENTATION_FILES`, on_click ile sayfayı Analiz'e çevirir). Senaryo: `docs/sunum_senaryosu.md`.
+  - `src/flow_columns.py`: CICFlowMeter adlarını 45 model adına çevirir (Python cicflowmeter doğrulandı; Java
+    master adları FlowFeature.java'dan; CSE-CIC-IDS2018 kısaltmaları doğrulanmadı). `Predictor.predict` içinde
+    otomatik; `AnalysisResult.source_format` arayüzde mavi kutu; eksik sütunda biçimi söyleyen mesaj.
+  - `scripts/pcap_to_csv.py`: cicflowmeter 0.2.0'ı tcpdump'sız sürer (scapy 2.6+ ile CLI boş CSV verir) ve
+    CICIDS2017 tanımına çeker: uzunluk = yük baytı (dolgu dahil), Flow Bytes/s yükten, tek aralıkta IAT = o aralık.
+    Birimler mikrosaniye (doğrulandı). Kurulum: `pip install scapy==2.8.0` + `pip install cicflowmeter==0.2.0
+    --no-deps` (deps'li kurulum numpy'ı 1.26'ya düşürüp pandas'ı bozar; requirements.txt'e eklenmedi).
+  - Sentetik scapy tarama akışları gerçek modelde Benign çıktı. Neden: CICIDS2017 bayrak sütunları gerçek
+    bayraklarla örtüşmüyor (2 paketlik PortScan'de SYN 0, PSH 1, ACK 0; uzun Benign'de FIN 0) ve model PortScan'i
+    PSH/ACK sütunlarından tanıyor (bu ikisi CICIDS değerine çekilince PortScan 1,00). Dönüştürücüde taklit
+    EDİLMEDİ (eşleme çözülemedi, yanlış alarm riski); karar kullanıcıda. Canlı demo denenmedi;
+    kullanıcı VM kurulumunu `docs/canli_demo_kurulum.md`'ye göre yapacak (yedek plan §8).
+  - Testler: 98 → 110 (`tests/test_flow_columns.py`). Sıradaki iş: dönem sonu teknik raporu, final sunumu.
 - Arayüz ölçüm analizleri (#14–#17, perf_*.csv) veritabanından ve `logs/security.log`'dan silindi;
   silmeden önceki yedek `data/yedek_hafta10/` (gitignore'da). Geçmişte yalnızca demo analizleri var.
 - Geliştirme araçları kuruldu: superpowers, ponytail (bu projede kapalı; 10. hafta oturumunda kullanıcı komutuyla geçici olarak lite modda açıktı), andrej-karpathy-skills, find-skills, graphify, caveman, claude-mem.

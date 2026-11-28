@@ -1,5 +1,11 @@
 # Canlı Demo Planı — nmap + CICFlowMeter (VirtualBox, isteğe bağlı)
 
+> **12. hafta güncellemesi:** Bu plan yerine `docs/canli_demo_kurulum.md` kullanılır (tek VM,
+> Windows'tan tarama). §5'teki tablo doğrulandı ve düzeltildi: Python adları doğru çıktı; "Java"
+> sütunundaki adlar aslında CSE-CIC-IDS2018 kısaltmalarıydı, güncel Java adları farklı. Eşleme
+> artık uygulamada otomatik (`src/flow_columns.py`); pcap dönüşümü `scripts/pcap_to_csv.py`.
+> Aşağıdaki metin 11. haftadaki hâliyle, kayıt için bırakıldı.
+
 > Durum: **yalnızca plan** (11. hafta). Hiçbir kurulum yapılmadı, hiçbir adım denenmedi.
 > Aşağıdaki CICFlowMeter sütun adları geliştiricinin bilgisine dayanır ve **gerçek bir çıktıyla
 > doğrulanmadı**; ilk denemede ilk iş, üretilen CSV'nin başlık satırını bu tabloyla karşılaştırmaktır.

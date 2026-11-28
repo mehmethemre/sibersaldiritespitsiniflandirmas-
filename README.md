@@ -138,6 +138,15 @@ Model ve yardımcı dosyalar `artifacts/` altına yazılır. Model dosyası GitH
 streamlit run app.py
 ```
 Tarayıcıda `http://localhost:8501` açılır. Yükleme sınırı 500 MB'tır (`.streamlit/config.toml`).
+Windows'ta proje kökündeki **`baslat.bat`** dosyasına çift tıklamak da yeterlidir (sanal ortamı
+etkinleştirir, model dosyalarını kontrol eder, uygulamayı açar).
+
+- **Sunum modu (kenar çubuğu):** dört demo dosyasını (normal, DDoS, port taraması, karma) dosya
+  seçmeden tek tıkla analiz eder. Gösterim senaryosu: `docs/sunum_senaryosu.md`.
+- **.pcap'ten çevrilmiş CSV:** CICFlowMeter (Python paketi veya Java) çıktısı yüklenirse sütun
+  adları otomatik olarak modelin adlarına çevrilir (`src/flow_columns.py`). pcap → CSV:
+  `python scripts/pcap_to_csv.py kayit.pcap akislar.csv`. Kurulum ve sınırlar:
+  `docs/canli_demo_kurulum.md`.
 
 - **Analiz:** CSV yükleyip **Analiz et**'e basın. Ekranda özet kartları, alarm kartları, sınıf
   dağılımı, güven skorlu tahminler ve indirme düğmeleri (tüm tahminler ve alarm özeti) görünür.

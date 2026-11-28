@@ -28,6 +28,7 @@ from sklearn.metrics import classification_report, confusion_matrix
 
 from . import config
 from .evaluate import predict_classes
+from .flow_columns import to_model_columns
 
 log = logging.getLogger(__name__)
 LABEL_COLUMN = "Label"
@@ -42,14 +43,21 @@ class InferenceError(Exception):
 
 
 class MissingColumnsError(InferenceError):
-    def __init__(self, missing, n_required):
+    def __init__(self, missing, n_required, source_format=None):
         self.missing = list(missing)
         shown = ", ".join(self.missing[:15])
         if len(self.missing) > 15:
             shown += f" ve {len(self.missing) - 15} sütun daha"
-        super().__init__(
-            f"Dosyada modelin ihtiyaç duyduğu {n_required} sütundan {len(self.missing)} tanesi "
-            f"eksik: {shown}. CICFlowMeter / CICIDS2017 biçiminde bir CSV yükleyin.")
+        if source_format:
+            super().__init__(
+                f"Dosya {source_format} çıktısı olarak tanındı ve sütun adları modelin adlarına "
+                f"çevrildi, ancak modelin ihtiyaç duyduğu {n_required} sütundan "
+                f"{len(self.missing)} tanesi dosyada yok: {shown}. Dosyayı "
+                "scripts/pcap_to_csv.py ile yeniden üretin (docs/canli_demo_kurulum.md).")
+        else:
+            super().__init__(
+                f"Dosyada modelin ihtiyaç duyduğu {n_required} sütundan {len(self.missing)} "
+                f"tanesi eksik: {shown}. CICFlowMeter / CICIDS2017 biçiminde bir CSV yükleyin.")
 
 
 @dataclass
@@ -63,6 +71,7 @@ class AnalysisResult:
     model_version: str
     evaluation: dict | None = None   # Label sütunu varsa gerçek etiketlerle karşılaştırma
     notes: list = field(default_factory=list)
+    source_format: str | None = None  # .pcap'ten çevrilmiş CSV ise algılanan CICFlowMeter biçimi
 
     @property
     def analyzed_rows(self):
@@ -147,9 +156,10 @@ class Predictor:
                   if f not in df.columns and f.lower() in lower}
         return df.rename(columns=rename) if rename else df
 
-    def prepare(self, df):
+    def prepare(self, df, source_format=None):
         """Gerekli öznitelikleri seçer, bozuk satırları ayıklar, ölçekler.
 
+        source_format: dönüştürücünün algıladığı biçim (yalnızca hata mesajı için).
         Dönüş: (X ölçeklenmiş, geçerli satırların maskesi, neden->sayı sözlüğü)
         """
         df = self._match_columns(df)
@@ -160,7 +170,7 @@ class Predictor:
                 "Sütunlar virgülle değil, noktalı virgül veya sekmeyle ayrılmış görünüyor "
                 "(Türkçe Excel ayarı). Dosyayı virgülle ayrılmış CSV olarak kaydedin.")
         if missing:
-            raise MissingColumnsError(missing, len(self.features))
+            raise MissingColumnsError(missing, len(self.features), source_format)
 
         raw = df[self.features]
         num = raw.apply(pd.to_numeric, errors="coerce")       # sayı olmayan hücre -> NaN
@@ -183,7 +193,9 @@ class Predictor:
     # ------------------------------------------------------------ 3) tahmin
     def predict(self, df, t_start=None):
         t_start = time.perf_counter() if t_start is None else t_start
-        X, valid, reasons = self.prepare(df)
+        # .pcap'ten CICFlowMeter ile çevrilmiş CSV: adları modelin CICIDS2017 adlarına çevir
+        df, source_format = to_model_columns(df, self.features)
+        X, valid, reasons = self.prepare(df, source_format)
         codes, proba = predict_classes(self.model, X, self.class_names, self.botnet_threshold)
         col_of = {c: i for i, c in enumerate(self.model.classes_)}
         conf = proba[np.arange(len(codes)), [col_of[c] for c in codes]]
@@ -207,7 +219,7 @@ class Predictor:
             predictions=pred, class_summary=summary, total_rows=int(len(df)),
             skipped_rows=int((~valid).sum()), skipped_reasons=reasons,
             duration_s=time.perf_counter() - t_start, model_version=self.version,
-            evaluation=evaluation, notes=notes)
+            evaluation=evaluation, notes=notes, source_format=source_format)
 
     def _evaluate(self, truth, pred):
         """Gerçek etiketi kapsam içinde olan satırlarda doğruluk ve sınıf bazında sonuç."""

@@ -167,6 +167,11 @@ def threshold_explainer(state):
 def show_result(state):
     res, alarms = state["result"], state["alarms"]
     st.subheader(f"Sonuç: {state['file_name']}")
+    if res.source_format:
+        st.info(f"**{res.source_format}** çıktısı algılandı: sütun adları modelin CICIDS2017 "
+                "adlarına otomatik çevrildi (değerler değişmedi). Model CICIDS2017 laboratuvar "
+                "trafiğiyle eğitildi; farklı bir ağda kaydedilen akışlarda başarı düşebilir.",
+                icon="🔄")
 
     c1, c2, c3, c4 = st.columns(4)
     c1.metric("Analiz edilen akış", tr_int(res.analyzed_rows))
@@ -316,25 +321,35 @@ def empty_state_guide():
         st.dataframe(table, hide_index=True, use_container_width=True)
 
 
+def analyze_and_store(predictor, source, file_name, logger, min_flows):
+    """Dosyayı analiz eder, sonucu session_state'e yazar; hatayı uyarı olarak gösterir."""
+    with st.spinner("Analiz ediliyor..."):
+        try:
+            res, aid, alarms = run_analysis(predictor, source, file_name, config.DB_PATH, logger,
+                                            min_flows=min_flows)
+            st.session_state["son"] = {"result": res, "id": aid, "alarms": alarms,
+                                       "file_name": file_name, "min_flows": min_flows}
+        except InferenceError as e:
+            st.session_state.pop("son", None)
+            st.warning(f"Dosya analiz edilemedi: {e}", icon="⚠️")
+        except Exception:
+            logging.getLogger(__name__).exception("Beklenmeyen hata")
+            st.session_state.pop("son", None)
+            st.error("Beklenmeyen bir hata oluştu; ayrıntılar terminal çıktısında.")
+
+
 def page_analysis(predictor, logger, min_flows):
     st.title("Ağ Trafiği Analizi")
     st.caption(f"Model: {predictor.version} · {len(predictor.features)} öznitelik · "
                f"Botnet karar eşiği {fmt_threshold(predictor.botnet_threshold)}")
-    up = st.file_uploader("CICFlowMeter / CICIDS2017 biçiminde CSV dosyası", type=["csv"])
+    up = st.file_uploader("CICFlowMeter / CICIDS2017 biçiminde CSV dosyası "
+                          "(.pcap'ten CICFlowMeter ile çevrilmiş dosyalar da kabul edilir)",
+                          type=["csv"])
+    demo = st.session_state.pop("demo_istegi", None)        # Sunum modu düğmesi
+    if demo:
+        analyze_and_store(predictor, config.DEMO_DIR / demo, demo, logger, min_flows)
     if st.button("Analiz et", type="primary", disabled=up is None):
-        with st.spinner("Analiz ediliyor..."):
-            try:
-                res, aid, alarms = run_analysis(predictor, up, up.name, config.DB_PATH, logger,
-                                                min_flows=min_flows)
-                st.session_state["son"] = {"result": res, "id": aid, "alarms": alarms,
-                                           "file_name": up.name, "min_flows": min_flows}
-            except InferenceError as e:
-                st.session_state.pop("son", None)
-                st.warning(f"Dosya analiz edilemedi: {e}", icon="⚠️")
-            except Exception:
-                logging.getLogger(__name__).exception("Beklenmeyen hata")
-                st.session_state.pop("son", None)
-                st.error("Beklenmeyen bir hata oluştu; ayrıntılar terminal çıktısında.")
+        analyze_and_store(predictor, up, up.name, logger, min_flows)
     if "son" in st.session_state:
         show_result(st.session_state["son"])
     elif up is None:
@@ -495,8 +510,32 @@ def page_about(predictor):
     st.markdown("\n".join(lines))
 
 
+# Sunum modu: düğme etiketi -> demo dosyası (dosya seçme penceresi gerekmeden analiz)
+PRESENTATION_FILES = {"Normal trafik": "demo_normal.csv", "DDoS saldırısı": "demo_ddos.csv",
+                      "Port taraması": "demo_portscan.csv", "Karma saldırılar": "demo_karma.csv"}
+
+
+def request_demo(file_name):
+    """Düğme geri çağrısı: betik yeniden çalışmadan ÖNCE çalışır; bu yüzden sayfa seçimini
+    (radio) burada değiştirmek güvenlidir. Analizin kendisi page_analysis'te yapılır."""
+    st.session_state["sayfa"] = "Analiz"
+    st.session_state["demo_istegi"] = file_name
+
+
+def presentation_mode():
+    st.sidebar.markdown("**Sunum modu**")
+    for label, name in PRESENTATION_FILES.items():
+        exists = (config.DEMO_DIR / name).is_file()
+        st.sidebar.button(label, key=f"sunum_{name}", use_container_width=True,
+                          on_click=request_demo, args=(name,), disabled=not exists,
+                          help=f"demo/{name} dosyasını yükleyip analiz eder"
+                          if exists else f"demo/{name} bulunamadı")
+
+
 def main():
-    page = st.sidebar.radio("Sayfa", ["Analiz", "Geçmiş Analizler", "Model Hakkında"])
+    page = st.sidebar.radio("Sayfa", ["Analiz", "Geçmiş Analizler", "Model Hakkında"],
+                            key="sayfa")
+    presentation_mode()
     with st.sidebar.expander("Gelişmiş ayarlar"):
         min_flows = st.number_input(
             "Alarm eşiği N_min (en az kaç akış)", min_value=1, max_value=100_000,
